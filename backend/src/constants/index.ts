@@ -1,0 +1,14 @@
+export const API_PREFIX = '/api/v1';
+export const LOW_STOCK_THRESHOLD = 10;
+export const EXPIRING_SOON_DAYS = 30;
+export const MAX_BOOKING_ADVANCE_DAYS = 60;
+export const NEXT_SLOT_LOOKAHEAD_DAYS = 14;
+export const ACTIVE_PRESCRIPTION_DAYS = 30;
+export const REFRESH_COOKIE_NAME = 'medicare_rt';
+export const REPORT_UPLOAD_DIR = 'uploads/reports';
+export const MAX_REPORT_SIZE_BYTES = 5 * 1024 * 1024;
+export const PHONE_REGEX = /^[6-9]\d{9}$/;
+export const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
+export const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+export const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
+export type DayKey = (typeof DAY_KEYS)[number];
