@@ -10,7 +10,7 @@ type Session = Awaited<ReturnType<typeof service.login>>;
 const cookieOptions = {
   httpOnly: true,
   sameSite: 'lax' as const,
-  secure: env.isProduction,
+  secure: env.cookieSecure,
   path: `${API_PREFIX}/auth`,
 };
 

@@ -10,6 +10,7 @@ const schema = z.object({
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   HOSPITAL_TIMEZONE: z.string().default('Asia/Kolkata'),
+  COOKIE_SECURE: z.enum(['true', 'false']).optional(),
   BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(14).default(10),
 });
 
@@ -24,5 +25,6 @@ export const env = {
   ...parsed.data,
   isProduction: parsed.data.NODE_ENV === 'production',
   isTest: parsed.data.NODE_ENV === 'test',
+  cookieSecure: parsed.data.COOKIE_SECURE ? parsed.data.COOKIE_SECURE === 'true' : parsed.data.NODE_ENV === 'production',
   corsOrigins: parsed.data.CORS_ORIGIN.split(',').map((origin) => origin.trim()),
 };

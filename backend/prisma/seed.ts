@@ -516,10 +516,18 @@ export const seedDatabase = async (prisma: PrismaClient, options: { bcryptRounds
 
 if (require.main === module) {
   const prisma = new PrismaClient();
-  seedDatabase(prisma)
-    .then(({ today, counts }) => {
-      console.log(`Seeded MediCare relative to ${today}`);
-      console.table(counts);
+  const onlyIfEmpty = process.argv.includes('--if-empty');
+  prisma.user
+    .count()
+    .then((existingUsers) => {
+      if (onlyIfEmpty && existingUsers > 0) {
+        console.log(`Database already has ${existingUsers} users, skipping seed`);
+        return;
+      }
+      return seedDatabase(prisma).then(({ today, counts }) => {
+        console.log(`Seeded MediCare relative to ${today}`);
+        console.table(counts);
+      });
     })
     .catch((error) => {
       console.error('Seeding failed', error);
