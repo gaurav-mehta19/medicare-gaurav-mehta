@@ -97,7 +97,7 @@ The login page has a one-click button for each role. The other 11 doctors use `d
 
 | Case | Behaviour |
 | --- | --- |
-| Two patients book the same slot at the same moment | Exactly one succeeds. The other gets `409 SLOT_TAKEN` with "This slot was just booked. Please pick another", and the slot list refreshes. Enforced by a partial unique index, not only by an application check. Covered by a concurrency test. |
+| Two patients book the same slot at the same moment | Exactly one succeeds. The other gets `409 SLOT_TAKEN` with "Slot already booked, please pick another", and the slot list refreshes. Enforced by a partial unique index, not only by an application check. Covered by a concurrency test. |
 | A patient books two doctors at the same time | Rejected with `409 PATIENT_BUSY` |
 | Booking a past slot, a weekly off, or beyond 60 days | Rejected with a clear message. Past slots are disabled in the calendar. |
 | Order quantity higher than stock | The order is rejected with "Only 3 left in stock for Paracetamol 650". Nothing is partially saved. |
@@ -122,11 +122,11 @@ The login page has a one-click button for each role. The other 11 doctors use `d
 Every response uses one envelope:
 
 ```json
-{ "success": true, "message": "Appointment booked", "data": {}, "meta": { "page": 1, "limit": 10, "total": 42 } }
+{ "success": true, "message": "Appointment booked successfully", "data": {}, "meta": { "page": 1, "limit": 10, "total": 42 } }
 ```
 
 ```json
-{ "success": false, "status": 409, "code": "SLOT_TAKEN", "message": "This slot was just booked. Please pick another", "errors": [], "requestId": "..." }
+{ "success": false, "status": 409, "code": "SLOT_TAKEN", "message": "Slot already booked, please pick another", "errors": [], "requestId": "..." }
 ```
 
 Status codes used: `200`, `201`, `400` validation, `401` not signed in, `403` wrong role, `404` not found, `409` conflict, `429` rate limited, `500` unexpected.
@@ -138,7 +138,7 @@ Status codes used: `200`, `201`, `400` validation, `401` not signed in, `403` wr
 - Schema only: [`database/schema.sql`](database/schema.sql)
 - Data only: [`database/seed.sql`](database/seed.sql)
 
-Restore the dump into any PostgreSQL 14 or newer:
+Restore the dump into PostgreSQL 17 (it was created with `pg_dump` 17; older servers print a harmless warning about `transaction_timeout`):
 
 ```bash
 createdb medicare
@@ -258,5 +258,5 @@ medicare/
 - Payments are simulated. Orders and consultation fees are recorded but no gateway is called.
 - Notifications are in-app only. No email or SMS is sent.
 - Uploaded lab reports are stored on the API container's disk volume, not in object storage.
-- A doctor's timings are a weekly template. One-off leave for a specific date is handled by deactivating availability, not by a holiday calendar.
+- A doctor's timings are a weekly template. There is no holiday calendar for one-off leave on a specific date.
 - The dashboard refreshes by polling every 20 to 30 seconds instead of using websockets.
