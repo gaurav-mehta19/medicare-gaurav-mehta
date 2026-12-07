@@ -107,7 +107,14 @@ export const listLabBookings = async (query: LabBookingListQuery, user: AuthUser
   if (query.status) filters.push({ status: query.status });
   if (query.search) {
     const term = contains(query.search);
-    filters.push({ OR: [{ labTest: { name: term } }, { patient: { user: { name: term } } }] });
+    const numericId = Number(query.search.replace(/\D/g, ''));
+    filters.push({
+      OR: [
+        { labTest: { name: term } },
+        { patient: { user: { name: term } } },
+        ...(numericId > 0 ? [{ id: numericId }] : []),
+      ],
+    });
   }
 
   const where = { AND: filters };

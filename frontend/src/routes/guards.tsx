@@ -5,11 +5,14 @@ import { useAuth } from '@/context/AuthContext';
 import type { Role } from '@/types';
 
 export const RequireAuth = () => {
-  const { status } = useAuth();
+  const { status, signedOut } = useAuth();
   const location = useLocation();
 
   if (status === 'loading') return <PageLoader label="Restoring your session" />;
-  if (status === 'anonymous') return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  if (status === 'anonymous') {
+    const state = signedOut ? undefined : { from: location.pathname + location.search };
+    return <Navigate to="/login" replace state={state} />;
+  }
   return <Outlet />;
 };
 

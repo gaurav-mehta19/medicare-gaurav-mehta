@@ -11,6 +11,7 @@ type AuthContextValue = {
   status: AuthStatus;
   login: (credentials: { email: string; password: string }) => Promise<SessionUser>;
   register: (details: { name: string; email: string; password: string; phone: string }) => Promise<SessionUser>;
+  signedOut: boolean;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 };
@@ -21,6 +22,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
   const [user, setUser] = useState<SessionUser | null>(null);
   const [status, setStatus] = useState<AuthStatus>(tokenStore.get() ? 'loading' : 'anonymous');
+  const [signedOut, setSignedOut] = useState(false);
 
   const clearSession = useCallback(() => {
     tokenStore.clear();
@@ -33,6 +35,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     (session: { accessToken: string; user: SessionUser }) => {
       queryClient.clear();
       tokenStore.set(session.accessToken);
+      setSignedOut(false);
       setUser(session.user);
       setStatus('authenticated');
       return session.user;
@@ -59,15 +62,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     () => ({
       user,
       status,
+      signedOut,
       refreshUser,
       login: async (credentials) => startSession((await authApi.login(credentials)).data),
       register: async (details) => startSession((await authApi.register(details)).data),
       logout: async () => {
         await authApi.logout().catch(() => undefined);
+        setSignedOut(true);
         clearSession();
       },
     }),
-    [user, status, refreshUser, startSession, clearSession],
+    [user, status, signedOut, refreshUser, startSession, clearSession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
