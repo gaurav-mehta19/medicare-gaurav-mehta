@@ -2,6 +2,16 @@
 
 A full-stack hospital platform where patients find doctors and book live slots, doctors run their daily queue and write digital prescriptions, pharmacists manage stock and fulfil orders, and admins watch the whole hospital from a live dashboard.
 
+## Live demo
+
+| What | URL |
+| --- | --- |
+| Web app (Vercel) | https://medicare-gaurav-mehta.vercel.app |
+| REST API (Render) | https://medicare-gaurav-mehta.onrender.com/api/v1 |
+| Swagger API docs | https://medicare-gaurav-mehta.onrender.com/api/docs |
+
+The database is PostgreSQL on Supabase. The API runs on Render's free tier and sleeps when idle, so the first request after a pause can take up to a minute. Sign in with any of the [demo logins](#demo-logins).
+
 ![Admin dashboard](docs/screenshots/admin-dashboard.png)
 
 | Patient booking | Doctor prescription | Pharmacy |
@@ -207,6 +217,12 @@ Backend (`backend/.env`):
 | `PORT` | `4000` | API port |
 
 Frontend (`frontend/.env`): `VITE_API_URL` (default `/api/v1`) and `VITE_PROXY_TARGET` (default `http://localhost:4000`).
+
+### Deployment
+
+- **Backend on Render:** a Docker web service with root directory `backend`, health check path `/api/v1/health`, and the variables above plus `SEED_ON_START=false`.
+- **Frontend on Vercel:** root directory `frontend`. [`frontend/vercel.json`](frontend/vercel.json) forwards `/api/*` to the Render service, so the browser talks to one origin and the httpOnly refresh cookie keeps working.
+- **Database on Supabase:** use the session pooler connection string (IPv4), because Render cannot reach Supabase's IPv6-only direct host.
 
 ### Using a production database
 
